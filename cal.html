@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Calculator Suite</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#050d1a;
+  --navy2:#081428;
+  --navy3:#0b1d35;
+  --panel:#0d1f38;
+  --panel2:#102444;
+  --border:rgba(99,179,255,0.12);
+  --border2:rgba(99,179,255,0.22);
+  --accent:#4f7aff;
+  --accent2:#63b3ff;
+  --glow:rgba(79,122,255,0.35);
+  --cyan:#00d4ff;
+  --green:#00e676;
+  --orange:#ff6b35;
+  --text:#e8f4ff;
+  --muted:#6b8fad;
+  --card-bg:rgba(13,31,56,0.85);
+}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Exo 2',sans-serif;
+  background:var(--navy);
+  color:var(--text);
+  display:flex;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  width:260px;
+  min-width:260px;
+  background:linear-gradient(180deg,#060f1e 0%,#08152a 50%,#060f1e 100%);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  padding:0;
+  position:relative;
+  overflow:hidden;
+}
+.sidebar::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  background:radial-gradient(ellipse at 30% 20%,rgba(79,122,255,0.08) 0%,transparent 60%);
+  pointer-events:none;
+}
+.sidebar-logo{
+  padding:24px 20px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.logo-icon{
+  width:40px;height:40px;
+  background:linear-gradient(135deg,var(--accent),var(--cyan));
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+  box-shadow:0 0 20px var(--glow);
+  flex-shrink:0;
+}
+.logo-text .line1{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:17px;letter-spacing:.08em;color:#fff}
+.logo-text .line2{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:13px;letter-spacing:.12em;color:var(--accent2)}
+.nav-section{padding:16px 12px 8px;flex:1}
+.nav-label{font-size:10px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;padding:0 8px;margin-bottom:6px}
+.nav-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 14px;border-radius:10px;
+  cursor:pointer;margin-bottom:4px;
+  transition:all .2s;
+  border:1px solid transparent;
+  position:relative;
+  overflow:hidden;
+}
+.nav-item::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--accent),var(--cyan));
+  border-radius:0 2px 2px 0;
+  transform:scaleY(0);transition:transform .2s;
+}
+.nav-item:hover{background:rgba(79,122,255,0.08);border-color:var(--border)}
+.nav-item.active{background:linear-gradient(135deg,rgba(79,122,255,0.18),rgba(0,212,255,0.08));border-color:var(--border2)}
+.nav-item.active::before{transform:scaleY(1)}
+.nav-icon{
+  width:36px;height:36px;border-radius:8px;
+  background:rgba(79,122,255,0.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+  transition:all .2s;
+}
+.nav-item.active .nav-icon{background:linear-gradient(135deg,var(--accent),var(--cyan));box-shadow:0 0 12px var(--glow)}
+.nav-info .nav-title{font-size:14px;font-weight:600;color:var(--text)}
+.nav-info .nav-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.nav-item.active .nav-title{color:#fff}
+
+.sidebar-footer{
+  padding:16px;
+  border-top:1px solid var(--border);
+}
+.footer-card{
+  background:linear-gradient(135deg,rgba(79,122,255,0.2),rgba(0,212,255,0.1));
+  border:1px solid var(--border2);
+  border-radius:10px;
+  padding:14px;
+}
+.footer-card .fc-icon{font-size:18px;margin-bottom:6px}
+.footer-card .fc-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;color:var(--accent2)}
+.footer-card .fc-sub{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.sidebar-copy{text-align:center;font-size:10px;color:var(--muted);padding:10px 0 14px;opacity:.5}
+
+/* ===== MAIN ===== */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+.topbar{
+  padding:16px 28px;
+  border-bottom:1px solid var(--border);
+  background:rgba(5,13,26,0.8);
+  backdrop-filter:blur(10px);
+  display:flex;align-items:center;gap:16px;
+  position:relative;
+}
+.topbar::after{
+  content:'';position:absolute;right:0;top:0;bottom:0;
+  width:320px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='80' viewBox='0 0 320 80'%3E%3Cpolyline points='0,70 20,50 40,60 60,30 80,45 100,20 120,35 140,15 160,30 180,10 200,25 220,5 240,18 260,8 280,20 300,5 320,15' fill='none' stroke='rgba(79,122,255,0.25)' stroke-width='1.5'/%3E%3Cpolyline points='0,70 20,50 40,60 60,30 80,45 100,20 120,35 140,15 160,30 180,10 200,25 220,5 240,18 260,8 280,20 300,5 320,15' fill='rgba(79,122,255,0.04)' /%3E%3C/svg%3E") right center no-repeat;
+  pointer-events:none;
+}
+.topbar-icon{
+  width:46px;height:46px;
+  background:linear-gradient(135deg,var(--accent),var(--cyan));
+  border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+  box-shadow:0 0 24px var(--glow);
+}
+.topbar-info h1{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:26px;letter-spacing:.02em}
+.topbar-info h1 span{color:var(--accent2)}
+.topbar-info p{font-size:12px;color:var(--muted);margin-top:2px}
+
+.content{flex:1;overflow-y:auto;padding:20px 28px 28px;display:none}
+.content.active{display:block}
+.content::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-track{background:transparent}
+.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* scrollbar for whole body */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* ===== GRID LAYOUT ===== */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.span2{grid-column:span 2}
+
+/* ===== CARDS ===== */
+.card{
+  background:var(--card-bg);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  backdrop-filter:blur(6px);
+  position:relative;
+  overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(99,179,255,0.3),transparent);
+}
+.card-header{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:16px;
+}
+.card-header .ch-icon{font-size:14px;color:var(--accent2)}
+.card-header .ch-title{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:13px;letter-spacing:.08em;color:var(--accent2);text-transform:uppercase}
+
+/* ===== FORM ===== */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:12px;color:var(--muted)}
+.field input{
+  background:rgba(8,20,40,0.8);
+  border:1px solid var(--border2);
+  border-radius:8px;
+  color:var(--text);
+  font-family:'Exo 2',sans-serif;
+  font-size:15px;font-weight:500;
+  padding:10px 14px;outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,122,255,0.15)}
+
+/* ===== BUTTON ===== */
+.btn{
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,var(--accent),#3b5fd8);
+  color:#fff;border:none;border-radius:10px;
+  font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;
+  letter-spacing:.06em;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:opacity .15s,box-shadow .15s,transform .1s;
+  box-shadow:0 4px 20px var(--glow);
+  margin-top:4px;
+}
+.btn:hover{opacity:.9;box-shadow:0 6px 28px var(--glow)}
+.btn:active{transform:scale(.99)}
+
+/* ===== METRICS ===== */
+.metric{
+  background:rgba(8,20,40,0.7);
+  border:1px solid var(--border);
+  border-radius:10px;padding:14px 16px;
+  position:relative;overflow:hidden;
+}
+.metric::after{
+  content:'';position:absolute;top:0;right:0;
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(79,122,255,0.06);
+  transform:translate(10px,-10px);
+}
+.metric .m-icon{
+  width:34px;height:34px;border-radius:8px;
+  background:rgba(79,122,255,0.15);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;margin-bottom:8px;
+}
+.metric .m-label{font-size:11px;color:var(--muted);margin-bottom:4px}
+.metric .m-val{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--accent2)}
+.metric .m-sub{font-size:11px;color:var(--green);margin-top:2px}
+.metric .m-val.danger{color:var(--orange)}
+.metric .m-val.good{color:var(--green)}
+
+/* ===== CHART ===== */
+.chart-wrap{position:relative;width:100%;height:260px}
+.chart-wrap.sm{height:200px}
+
+/* ===== WARN ===== */
+.warn{
+  display:none;
+  background:rgba(255,107,53,0.1);
+  border:1px solid rgba(255,107,53,0.3);
+  color:var(--orange);
+  border-radius:10px;padding:10px 14px;font-size:13px;margin-top:10px;
+}
+
+/* ===== RECOMMENDATION ===== */
+.rec{
+  display:none;
+  border:1px solid var(--border);
+  border-radius:10px;padding:12px 14px;
+  font-size:13px;color:var(--muted);margin-top:10px;line-height:1.6;
+  background:rgba(8,20,40,0.5);
+}
+
+/* ===== LEGEND ===== */
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-bottom:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend b{display:inline-block;width:24px;height:3px;border-radius:2px}
+
+/* ===== ASUMSI ===== */
+.asumsi-list{list-style:none;padding:0}
+.asumsi-list li{font-size:12px;color:var(--muted);padding:6px 0;border-bottom:1px solid var(--border);display:flex;gap:8px;line-height:1.5}
+.asumsi-list li:last-child{border-bottom:none}
+.asumsi-list li::before{content:'•';color:var(--accent2);flex-shrink:0}
+
+/* ===== SCENARIO TABS ===== */
+.stabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.stab{
+  padding:5px 14px;font-size:12px;font-family:'Exo 2',sans-serif;
+  border:1px solid var(--border2);border-radius:20px;
+  cursor:pointer;background:transparent;color:var(--muted);
+  transition:all .15s;
+}
+.stab:hover{color:var(--text)}
+.stab.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 12px rgba(79,122,255,.4)}
+
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">📊</div>
+    <div class="logo-text">
+      <div class="line1">FINANCIAL</div>
+      <div class="line2">CALCULATOR SUITE</div>
+    </div>
+  </div>
+  <nav class="nav-section">
+    <div class="nav-label">Tools</div>
+    <div class="nav-item active" onclick="switchPage(0,this)">
+      <div class="nav-icon">📈</div>
+      <div class="nav-info"><div class="nav-title">Compound Interest</div><div class="nav-sub">Kalkulator Bunga Majemuk</div></div>
+    </div>
+    <div class="nav-item" onclick="switchPage(1,this)">
+      <div class="nav-icon">⚖️</div>
+      <div class="nav-info"><div class="nav-title">Risk Management</div><div class="nav-sub">Manajemen Risiko Trading</div></div>
+    </div>
+    <div class="nav-item" onclick="switchPage(2,this)">
+      <div class="nav-icon">📓</div>
+      <div class="nav-info"><div class="nav-title">Trading Journal</div><div class="nav-sub">Analisis Jurnal Trading</div></div>
+    </div>
+    <div class="nav-item" onclick="switchPage(3,this)">
+      <div class="nav-icon">🏦</div>
+      <div class="nav-info"><div class="nav-title">Financial Freedom</div><div class="nav-sub">Kebebasan Finansial</div></div>
+    </div>
+    <div class="nav-item" onclick="switchPage(4,this)">
+      <div class="nav-icon">₿</div>
+      <div class="nav-info"><div class="nav-title">Crypto Position</div><div class="nav-sub">Posisi &amp; Leverage Crypto</div></div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="footer-card">
+      <div class="fc-icon">📊</div>
+      <div class="fc-title">Build your wealth</div>
+      <div class="fc-sub">Smart calculation for smarter investment</div>
+    </div>
+  </div>
+  <div class="sidebar-copy">© 2025 Financial Calculator Suite</div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR (dynamic) -->
+  <div class="topbar" id="topbar">
+    <div class="topbar-icon" id="tb-icon">📈</div>
+    <div class="topbar-info">
+      <h1 id="tb-title">Compound Interest <span>Calculator</span></h1>
+      <p id="tb-sub">Hitung pertumbuhan investasi dengan bunga majemuk</p>
+    </div>
+  </div>
+
+  <!-- PAGE 0: Compound Interest -->
+  <div class="content active" id="page0">
+    <div class="grid2">
+      <!-- Input -->
+      <div class="card">
+        <div class="card-header"><span class="ch-icon">💰</span><span class="ch-title">Input Data</span></div>
+        <div class="row-2">
+          <div class="field"><label>Modal Awal (Rp)</label><input id="ci-principal" type="number" value="10000000"></div>
+          <div class="field"><label>Tambahan Bulanan (Rp)</label><input id="ci-monthly" type="number" value="1000000"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Profit Tahunan (%)</label><input id="ci-rate" type="number" value="12" step="0.1"></div>
+          <div class="field"><label>Lama Investasi (Tahun)</label><input id="ci-years" type="number" value="10"></div>
+        </div>
+        <button class="btn" onclick="calcCI()">🖩 Hitung Sekarang</button>
+      </div>
+      <!-- Results -->
+      <div class="card">
+        <div class="card-header"><span class="ch-icon">📋</span><span class="ch-title">Hasil Perhitungan</span></div>
+        <div id="ci-results-wrap">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="metric"><div class="m-icon">💼</div><div class="m-label">Total Akhir</div><div class="m-val" id="ci-total">Rp —</div></div>
+            <div class="metric"><div class="m-icon">💵</div><div class="m-label">Total Modal Disetor</div><div class="m-val" id="ci-invested">Rp —</div></div>
+            <div class="metric"><div class="m-icon">📊</div><div class="m-label">Total Keuntungan</div><div class="m-val good" id="ci-profit">Rp —</div></div>
+            <div class="metric"><div class="m-icon">%</div><div class="m-label">ROI (Return on Investment)</div><div class="m-val good" id="ci-roi">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Chart full width -->
+    <div class="card">
+      <div class="card-header"><span class="ch-icon">📈</span><span class="ch-title">Grafik Pertumbuhan</span></div>
+      <div class="legend">
+        <span><b style="background:#00e676"></b>Optimis (+30%)</span>
+        <span><b style="background:#4f7aff"></b>Normal</span>
+        <span><b style="background:#ff6b35"></b>Pesimis (−30%)</span>
+      </div>
+      <div class="chart-wrap"><canvas id="ciChart"></canvas></div>
+    </div>
+    <!-- Asumsi -->
+    <div class="card" style="margin-top:0">
+      <div class="card-header"><span class="ch-icon">💡</span><span class="ch-title">Asumsi Perhitungan</span></div>
+      <ul class="asumsi-list">
+        <li>Perhitungan berdasarkan bunga majemuk tahunan</li>
+        <li>Profit diasumsikan tetap setiap tahun</li>
+        <li>Tambahan bulanan diinvestasikan di akhir bulan</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PAGE 1: Risk Management -->
+  <div class="content" id="page1">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-header"><span class="ch-icon">⚖️</span><span class="ch-title">Input Data</span></div>
+        <div class="row-2">
+          <div class="field"><label>Total Modal</label><input id="rm-capital" type="number" value="10000000"></div>
+          <div class="field"><label>Risiko per Trade (%)</label><input id="rm-risk" type="number" value="2" step="0.1"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Entry Price</label><input id="rm-entry" type="number" value="1000"></div>
+          <div class="field"><label>Stop Loss</label><input id="rm-sl" type="number" value="950"></div>
+        </div>
+        <button class="btn" onclick="calcRM()">🖩 Hitung Sekarang</button>
+        <div class="warn" id="rm-warn">⚠️ Risiko terlalu tinggi! Disarankan maksimal 2% per trade.</div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="ch-icon">📋</span><span class="ch-title">Hasil Kalkulasi</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="metric"><div class="m-icon">📐</div><div class="m-label">Position Size</div><div class="m-val" id="rm-size">—</div><div class="m-sub">unit/lot</div></div>
+          <div class="metric"><div class="m-icon">🔻</div><div class="m-label">Maks Kerugian</div><div class="m-val danger" id="rm-loss">Rp —</div></div>
+          <div class="metric"><div class="m-icon">🎯</div><div class="m-label">Take Profit 1:2</div><div class="m-val good" id="rm-tp2">—</div></div>
+          <div class="metric"><div class="m-icon">🚀</div><div class="m-label">Take Profit 1:3</div><div class="m-val good" id="rm-tp3">—</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="ch-icon">📊</span><span class="ch-title">Visualisasi Level Harga</span></div>
+      <div class="chart-wrap sm"><canvas id="rmChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Trading Journal -->
+  <div class="content" id="page2">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-header"><span class="ch-icon">📓</span><span class="ch-title">Input Data</span></div>
+        <div class="row-2">
+          <div class="field"><label>Win Rate (%)</label><input id="tj-wr" type="number" value="55" step="1"></div>
+          <div class="field"><label>Jumlah Trade</label><input id="tj-trades" type="number" value="100"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Avg Profit per Win (Rp)</label><input id="tj-aw" type="number" value="150000"></div>
+          <div class="field"><label>Avg Loss per Loss (Rp)</label><input id="tj-al" type="number" value="100000"></div>
+        </div>
+        <button class="btn" onclick="calcTJ()">🔍 Analisis</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="ch-icon">📋</span><span class="ch-title">Hasil Analisis</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="metric"><div class="m-icon">📈</div><div class="m-label">Expectancy</div><div class="m-val" id="tj-exp">—</div><div class="m-sub">per trade</div></div>
+          <div class="metric"><div class="m-icon">⚡</div><div class="m-label">Profit Factor</div><div class="m-val" id="tj-pf">—</div></div>
+          <div class="metric"><div class="m-icon">💰</div><div class="m-label">Net Profit</div><div class="m-val" id="tj-net">Rp —</div></div>
+          <div class="metric"><div class="m-icon">📉</div><div class="m-label">Est. Max Drawdown</div><div class="m-val danger" id="tj-dd">Rp —</div></div>
+        </div>
+        <div class="rec" id="tj-rec"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-header"><span class="ch-icon">🎯</span><span class="ch-title">Distribusi Win/Loss</span></div>
+        <div class="chart-wrap sm"><canvas id="tjChart"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="ch-icon">📊</span><span class="ch-title">Profit vs Loss per Trade</span></div>
+        <div class="chart-wrap sm"><canvas id="tjChart2"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: Financial Freedom -->
+  <div class="content" id="page3">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-header"><span class="ch-icon">🏦</span><span class="ch-title">Input Data</span></div>
+        <div class="row-2">
+          <div class="field"><label>Pengeluaran Bulanan (Rp)</label><input id="ff-exp" type="number" value="5000000"></div>
+          <div class="field"><label>Tabungan Sekarang (Rp)</label><input id="ff-savings" type="number" value="50000000"></div>
+        </div>
+        <div class="row-3">
+          <div class="field"><label>Investasi Bulanan (Rp)</label><input id="ff-inv" type="number" value="2000000"></div>
+          <div class="field"><label>Return Tahunan (%)</label><input id="ff-ret" type="number" value="10" step="0.1"></div>
+          <div class="field"><label>Inflasi (%/tahun)</label><input id="ff-inf" type="number" value="5" step="0.1"></div>
+        </div>
+        <button class="btn" onclick="calcFF()">🖩 Hitung Sekarang</button>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="ch-icon">📋</span><span class="ch-title">Estimasi Financial Freedom</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="metric"><div class="m-icon">🎯</div><div class="m-label">Target Aset (FIRE ×25)</div><div class="m-val" id="ff-target">Rp —</div></div>
+          <div class="metric"><div class="m-icon">⏳</div><div class="m-label">Bebas Finansial dalam</div><div class="m-val good" id="ff-years">— tahun</div><div class="m-sub" id="ff-when"></div></div>
+          <div class="metric"><div class="m-icon">📊</div><div class="m-label">Pengeluaran Real (inflasi)</div><div class="m-val" id="ff-real">Rp —</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="ch-icon">📈</span><span class="ch-title">Grafik Perkembangan Kekayaan</span></div>
+      <div class="legend">
+        <span><b style="background:#4f7aff"></b>Aset Tumbuh</span>
+        <span><b style="background:#ff6b35"></b>Target FIRE</span>
+      </div>
+      <div class="chart-wrap"><canvas id="ffChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PAGE 4: Crypto Position -->
+  <div class="content" id="page4">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-header"><span class="ch-icon">₿</span><span class="ch-title">Input Data</span></div>
+        <div class="row-2">
+          <div class="field"><label>Modal (USDT)</label><input id="cp-capital" type="number" value="1000"></div>
+          <div class="field"><label>Leverage (x)</label><input id="cp-lev" type="number" value="10" step="1"></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Entry Price (USDT)</label><input id="cp-entry" type="number" value="50000"></div>
+          <div class="field"><label>Risiko (% modal)</label><input id="cp-risk" type="number" value="2" step="0.1"></div>
+        </div>
+        <button class="btn" onclick="calcCP()">🖩 Hitung Sekarang</button>
+        <div class="warn" id="cp-warn">⚠️ Risiko liquidasi sangat tinggi! Kurangi leverage atau persen risiko.</div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="ch-icon">📋</span><span class="ch-title">Hasil Kalkulasi Posisi</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="metric"><div class="m-icon">📐</div><div class="m-label">Position Size</div><div class="m-val" id="cp-size">—</div></div>
+          <div class="metric"><div class="m-icon">💥</div><div class="m-label">Liquidation Price</div><div class="m-val danger" id="cp-liq">$—</div></div>
+          <div class="metric"><div class="m-icon">🔻</div><div class="m-label">Maks Loss</div><div class="m-val danger" id="cp-loss">$—</div></div>
+          <div class="metric"><div class="m-icon">🎯</div><div class="m-label">TP +10%</div><div class="m-val good" id="cp-tp10">—</div></div>
+          <div class="metric"><div class="m-icon">🚀</div><div class="m-label">TP +20%</div><div class="m-val good" id="cp-tp20">—</div></div>
+          <div class="metric"><div class="m-icon">📉</div><div class="m-label">Loss −10%</div><div class="m-val danger" id="cp-l10">—</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="ch-icon">📊</span><span class="ch-title">Simulasi PnL berdasarkan Pergerakan Harga</span></div>
+      <div class="chart-wrap sm"><canvas id="cpChart"></canvas></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// Chart defaults
+Chart.defaults.color='#6b8fad';
+Chart.defaults.font.family="'Exo 2',sans-serif";
+
+const gridColor='rgba(99,179,255,0.07)';
+const tickColor='#6b8fad';
+
+let ciChart=null,rmChart=null,tjChart=null,tjChart2=null,ffChart=null,cpChart=null;
+
+const topbarData=[
+  {icon:'📈',title:'Compound Interest <span>Calculator</span>',sub:'Hitung pertumbuhan investasi dengan bunga majemuk'},
+  {icon:'⚖️',title:'Risk Management <span>Calculator</span>',sub:'Kalkulasi ukuran posisi dan manajemen risiko trading'},
+  {icon:'📓',title:'Trading Journal <span>Analyzer</span>',sub:'Analisis performa dan kualitas sistem trading kamu'},
+  {icon:'🏦',title:'Financial Freedom <span>Calculator</span>',sub:'Estimasi kapan kamu mencapai kebebasan finansial'},
+  {icon:'₿',title:'Crypto Position <span>Calculator</span>',sub:'Kalkulasi posisi leverage dan simulasi PnL crypto'},
+];
+
+function switchPage(i,el){
+  document.querySelectorAll('.nav-item').forEach((n,j)=>n.classList.toggle('active',i===j));
+  document.querySelectorAll('.content').forEach((c,j)=>c.classList.toggle('active',i===j));
+  const d=topbarData[i];
+  document.getElementById('tb-icon').textContent=d.icon;
+  document.getElementById('tb-title').innerHTML=d.title;
+  document.getElementById('tb-sub').textContent=d.sub;
+}
+
+function fmt(n){return new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Math.round(n))}
+function fmtD(n,d=2){return n.toFixed(d)}
+
+// ===== COMPOUND INTEREST =====
+function buildCIData(P,M,r,Y){
+  const norm=[],opt=[],pes=[],inv=[],labels=[];
+  let bn=P,bo=P,bp=P;
+  for(let y=1;y<=Y;y++){
+    bn=bn*(1+r)+M*12*(1+r/2);
+    bo=bo*(1+r*1.3)+M*12*(1+r*1.3/2);
+    bp=bp*(1+r*0.7)+M*12*(1+r*0.7/2);
+    norm.push(Math.round(bn));
+    opt.push(Math.round(bo));
+    pes.push(Math.round(bp));
+    inv.push(Math.round(P+M*12*y));
+    labels.push(y);
+  }
+  return{norm,opt,pes,inv,labels,final:bn};
+}
+
+function calcCI(){
+  const P=+document.getElementById('ci-principal').value;
+  const M=+document.getElementById('ci-monthly').value;
+  const r=(+document.getElementById('ci-rate').value)/100;
+  const Y=+document.getElementById('ci-years').value;
+  if(!P||!r||!Y){alert('Isi semua input!');return;}
+  const d=buildCIData(P,M,r,Y);
+  const inv=P+M*12*Y;
+  const roi=((d.final-inv)/inv)*100;
+  document.getElementById('ci-total').textContent='Rp '+fmt(d.final);
+  document.getElementById('ci-invested').textContent='Rp '+fmt(inv);
+  document.getElementById('ci-profit').textContent='Rp '+fmt(d.final-inv);
+  document.getElementById('ci-roi').textContent=roi.toFixed(2)+'%';
+  renderCIChart(d);
+}
+
+function renderCIChart(d){
+  if(ciChart){ciChart.destroy();ciChart=null;}
+  const ctx=document.getElementById('ciChart').getContext('2d');
+  const rateVal=+document.getElementById('ci-rate').value;
+  ciChart=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:d.labels.map(y=>'Tahun '+y),
+      datasets:[
+        {label:'Optimis ('+(rateVal*1.3).toFixed(1)+'%)',data:d.opt,borderColor:'#00e676',backgroundColor:'rgba(0,230,118,0.07)',fill:true,tension:.4,pointRadius:3,borderWidth:2},
+        {label:'Normal ('+rateVal+'%)',data:d.norm,borderColor:'#4f7aff',backgroundColor:'rgba(79,122,255,0.07)',fill:true,tension:.4,pointRadius:3,borderWidth:2},
+        {label:'Pesimis ('+(rateVal*0.7).toFixed(1)+'%)',data:d.pes,borderColor:'#ff6b35',backgroundColor:'rgba(255,107,53,0.06)',fill:true,tension:.4,pointRadius:3,borderWidth:2},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      interaction:{mode:'index',intersect:false},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'rgba(8,20,40,0.95)',
+          borderColor:'rgba(99,179,255,0.2)',borderWidth:1,
+          titleColor:'#63b3ff',bodyColor:'#aac8e0',
+          callbacks:{label:ctx=>' '+ctx.dataset.label+': Rp '+fmt(ctx.raw)}
+        }
+      },
+      scales:{
+        y:{ticks:{callback:v=>{if(v>=1e9)return(v/1e9).toFixed(1)+'M';if(v>=1e6)return(v/1e6).toFixed(0)+'Jt';return fmt(v)},color:tickColor,font:{size:11}},grid:{color:gridColor},border:{color:'transparent'}},
+        x:{ticks:{color:tickColor,font:{size:11},maxTicksLimit:12},grid:{display:false},border:{color:'transparent'}}
+      }
+    }
+  });
+}
+
+// ===== RISK MANAGEMENT =====
+function calcRM(){
+  const cap=+document.getElementById('rm-capital').value;
+  const riskPct=+document.getElementById('rm-risk').value;
+  const entry=+document.getElementById('rm-entry').value;
+  const sl=+document.getElementById('rm-sl').value;
+  if(!cap||!entry||!sl||entry<=sl){alert('Pastikan entry > stop loss!');return;}
+  const accountRisk=cap*(riskPct/100);
+  const perUnit=entry-sl;
+  const posSize=accountRisk/perUnit;
+  const tp2=entry+(entry-sl)*2;
+  const tp3=entry+(entry-sl)*3;
+  document.getElementById('rm-size').textContent=fmtD(posSize,2);
+  document.getElementById('rm-loss').textContent='Rp '+fmt(accountRisk);
+  document.getElementById('rm-tp2').textContent=fmt(tp2);
+  document.getElementById('rm-tp3').textContent=fmt(tp3);
+  document.getElementById('rm-warn').style.display=riskPct>2?'block':'none';
+  if(rmChart){rmChart.destroy();rmChart=null;}
+  const ctx=document.getElementById('rmChart').getContext('2d');
+  rmChart=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:['Stop Loss','Entry','TP 1:2','TP 1:3'],
+      datasets:[{data:[sl,entry,tp2,tp3],backgroundColor:['rgba(255,107,53,0.7)','rgba(107,143,173,0.6)','rgba(79,122,255,0.7)','rgba(0,230,118,0.7)'],borderColor:['#ff6b35','#6b8fad','#4f7aff','#00e676'],borderWidth:1,borderRadius:6,borderSkipped:false}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(8,20,40,0.95)',borderColor:'rgba(99,179,255,0.2)',borderWidth:1,titleColor:'#63b3ff',bodyColor:'#aac8e0'}},scales:{y:{ticks:{callback:v=>fmt(v),color:tickColor,font:{size:11}},grid:{color:gridColor},border:{color:'transparent'}},x:{ticks:{color:tickColor,font:{size:12}},grid:{display:false},border:{color:'transparent'}}}}
+  });
+}
+
+// ===== TRADING JOURNAL =====
+function calcTJ(){
+  const wr=+document.getElementById('tj-wr').value/100;
+  const trades=+document.getElementById('tj-trades').value;
+  const aw=+document.getElementById('tj-aw').value;
+  const al=+document.getElementById('tj-al').value;
+  const expectancy=(wr*aw)-((1-wr)*al);
+  const pf=(wr*aw)/((1-wr)*al);
+  const wins=Math.round(trades*wr);
+  const losses=trades-wins;
+  const net=wins*aw-losses*al;
+  const dd=Math.round(Math.sqrt(losses)*al);
+  document.getElementById('tj-exp').textContent='Rp '+fmt(expectancy);
+  const pfEl=document.getElementById('tj-pf');
+  pfEl.textContent=fmtD(pf,2)+'x';
+  pfEl.className='m-val '+(pf>=1.5?'good':pf>=1?'':'danger');
+  document.getElementById('tj-net').textContent='Rp '+fmt(net);
+  document.getElementById('tj-dd').textContent='Rp '+fmt(dd);
+  const rec=document.getElementById('tj-rec');
+  rec.style.display='block';
+  if(expectancy<=0) rec.textContent='🔴 Sistem tidak profitabel. Tingkatkan win rate atau perbaiki rasio reward/risk.';
+  else if(pf<1.5) rec.textContent='🟡 Sistem cukup profitabel tapi tipis. Coba tingkatkan rata-rata profit atau kurangi rata-rata loss.';
+  else rec.textContent='🟢 Sistem trading kuat! Pertahankan konsistensi dan kelola drawdown dengan baik.';
+  // Donut chart
+  if(tjChart){tjChart.destroy();tjChart=null;}
+  const ctx1=document.getElementById('tjChart').getContext('2d');
+  tjChart=new Chart(ctx1,{
+    type:'doughnut',
+    data:{labels:['Menang ('+wins+')','Kalah ('+losses+')'],datasets:[{data:[wins,losses],backgroundColor:['rgba(0,230,118,0.7)','rgba(255,107,53,0.7)'],borderColor:['#00e676','#ff6b35'],borderWidth:1,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tickColor,font:{size:12},padding:12}},tooltip:{backgroundColor:'rgba(8,20,40,0.95)',borderColor:'rgba(99,179,255,0.2)',borderWidth:1,titleColor:'#63b3ff',bodyColor:'#aac8e0'}},cutout:'65%'}
+  });
+  // Bar chart profit vs loss
+  if(tjChart2){tjChart2.destroy();tjChart2=null;}
+  const ctx2=document.getElementById('tjChart2').getContext('2d');
+  tjChart2=new Chart(ctx2,{
+    type:'bar',
+    data:{
+      labels:['Total Profit','Total Loss','Net'],
+      datasets:[{data:[wins*aw,-losses*al,net],backgroundColor:[net>=0?'rgba(0,230,118,0.6)':'rgba(0,230,118,0.4)','rgba(255,107,53,0.6)',net>=0?'rgba(79,122,255,0.7)':'rgba(255,107,53,0.7)'],borderColor:[net>=0?'#00e676':'#00e676','#ff6b35',net>=0?'#4f7aff':'#ff6b35'],borderWidth:1,borderRadius:6,borderSkipped:false}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(8,20,40,0.95)',borderColor:'rgba(99,179,255,0.2)',borderWidth:1,titleColor:'#63b3ff',bodyColor:'#aac8e0',callbacks:{label:ctx=>' Rp '+fmt(ctx.raw)}}},scales:{y:{ticks:{callback:v=>'Rp '+fmt(v),color:tickColor,font:{size:11}},grid:{color:gridColor},border:{color:'transparent'}},x:{ticks:{color:tickColor,font:{size:12}},grid:{display:false},border:{color:'transparent'}}}}
+  });
+}
+
+// ===== FINANCIAL FREEDOM =====
+function calcFF(){
+  const exp=+document.getElementById('ff-exp').value;
+  const savings=+document.getElementById('ff-savings').value;
+  const inv=+document.getElementById('ff-inv').value;
+  const ret=+document.getElementById('ff-ret').value/100;
+  const inf=+document.getElementById('ff-inf').value/100;
+  const annualExp=exp*12;
+  const fireTarget=annualExp*25;
+  let balance=savings;
+  let year=0;
+  const labels=[],data=[],target=[];
+  while(balance<fireTarget&&year<60){
+    year++;
+    balance=balance*(1+ret)+inv*12;
+    labels.push(year);
+    data.push(Math.round(balance));
+    target.push(Math.round(fireTarget));
+  }
+  const realExp=exp*Math.pow(1+inf,year);
+  document.getElementById('ff-target').textContent='Rp '+fmt(fireTarget);
+  document.getElementById('ff-years').textContent=year<=59?(year+' tahun'):'60+ tahun';
+  document.getElementById('ff-when').textContent=year<=59?('sekitar tahun '+(new Date().getFullYear()+year)):'Tambah investasi bulanan';
+  document.getElementById('ff-real').textContent='Rp '+fmt(realExp)+'/bln';
+  if(ffChart){ffChart.destroy();ffChart=null;}
+  const ctx=document.getElementById('ffChart').getContext('2d');
+  ffChart=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:labels.map(y=>'Tahun '+y),
+      datasets:[
+        {label:'Aset Tumbuh',data,borderColor:'#4f7aff',backgroundColor:'rgba(79,122,255,0.1)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+        {label:'Target FIRE',data:target,borderColor:'#ff6b35',borderDash:[6,4],pointRadius:0,fill:false,borderWidth:1.5}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(8,20,40,0.95)',borderColor:'rgba(99,179,255,0.2)',borderWidth:1,titleColor:'#63b3ff',bodyColor:'#aac8e0',callbacks:{label:ctx=>' '+ctx.dataset.label+': Rp '+fmt(ctx.raw)}}},scales:{y:{ticks:{callback:v=>{if(v>=1e9)return(v/1e9).toFixed(1)+'T';if(v>=1e6)return(v/1e6).toFixed(0)+'Jt';return fmt(v)},color:tickColor,font:{size:11}},grid:{color:gridColor},border:{color:'transparent'}},x:{ticks:{color:tickColor,font:{size:11},maxTicksLimit:12},grid:{display:false},border:{color:'transparent'}}}}
+  });
+}
+
+// ===== CRYPTO POSITION =====
+function calcCP(){
+  const cap=+document.getElementById('cp-capital').value;
+  const lev=+document.getElementById('cp-lev').value;
+  const entry=+document.getElementById('cp-entry').value;
+  const riskPct=+document.getElementById('cp-risk').value;
+  const posVal=cap*lev;
+  const posSize=posVal/entry;
+  const liqPrice=entry*(1-1/lev);
+  const maxLoss=cap*(riskPct/100);
+  const tp10=entry*1.1;
+  const tp20=entry*1.2;
+  const profit10=posSize*(tp10-entry);
+  const profit20=posSize*(tp20-entry);
+  const loss10=posSize*(entry*0.9-entry);
+  document.getElementById('cp-size').textContent=fmtD(posSize,4)+' unit';
+  document.getElementById('cp-liq').textContent='$'+fmt(liqPrice);
+  document.getElementById('cp-loss').textContent='$'+fmt(maxLoss);
+  document.getElementById('cp-tp10').textContent='$'+fmt(tp10)+' (+$'+fmt(profit10)+')';
+  document.getElementById('cp-tp20').textContent='$'+fmt(tp20)+' (+$'+fmt(profit20)+')';
+  document.getElementById('cp-l10').textContent='L: $'+fmt(Math.abs(loss10));
+  document.getElementById('cp-warn').style.display=(lev>20||riskPct>5)?'block':'none';
+  if(cpChart){cpChart.destroy();cpChart=null;}
+  const pcts=[-30,-20,-10,-5,0,5,10,20,30];
+  const pnl=pcts.map(p=>Math.round(posSize*(entry*(1+p/100)-entry)));
+  const colors=pnl.map(v=>v>=0?'rgba(0,230,118,0.7)':'rgba(255,107,53,0.7)');
+  const borders=pnl.map(v=>v>=0?'#00e676':'#ff6b35');
+  const ctx=document.getElementById('cpChart').getContext('2d');
+  cpChart=new Chart(ctx,{
+    type:'bar',
+    data:{labels:pcts.map(p=>p+'%'),datasets:[{data:pnl,backgroundColor:colors,borderColor:borders,borderWidth:1,borderRadius:4,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(8,20,40,0.95)',borderColor:'rgba(99,179,255,0.2)',borderWidth:1,titleColor:'#63b3ff',bodyColor:'#aac8e0',callbacks:{label:ctx=>' $'+fmt(ctx.raw)}}},scales:{y:{ticks:{callback:v=>'$'+fmt(v),color:tickColor,font:{size:11}},grid:{color:gridColor},border:{color:'transparent'}},x:{ticks:{color:tickColor,font:{size:12}},grid:{display:false},border:{color:'transparent'}}}}
+  });
+}
+
+// Init: auto hitung halaman pertama
+window.addEventListener('load',()=>calcCI());
+</script>
+</body>
+</html>
